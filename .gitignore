@@ -11,6 +11,9 @@ logs/
 *.keras
 *.log
 
+# Executed notebooks, written by scripts/run_notebook.py (git stores the stripped source)
+runs/
+
 # Jupyter
 .ipynb_checkpoints/
 .virtual_documents/

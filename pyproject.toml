@@ -1,0 +1,25 @@
+[project]
+name = "csc173-activity"
+version = "0.1.0"
+description = "CSC173 group activity notebooks: fine-tuning a pretrained CNN on TensorFlow Flowers."
+readme = "README.md"
+requires-python = ">=3.12,<3.13"
+dependencies = [
+    # The notebook trains MobileNetV2 on flower_photos. Linux gets the CUDA-enabled
+    # extra so the pip wheels carry the CUDA/cuDNN runtime the local GPU needs;
+    # other platforms resolve the plain CPU wheel, which is what Colab/Windows get.
+    "tensorflow[and-cuda]>=2.16 ; sys_platform == 'linux'",
+    "tensorflow>=2.16 ; sys_platform != 'linux'",
+    "numpy>=1.26",
+    "matplotlib>=3.8",
+    # Notebook runtime: server, kernel, headless execution, output stripping.
+    "jupyterlab>=4.0",
+    "ipykernel>=6.29",
+    "nbconvert>=7.0",
+    "nbstripout>=0.9",
+]
+
+[tool.uv]
+# This repository ships notebooks, not an importable library: nothing to build
+# or install, only an environment for the notebook kernel to run in.
+package = false

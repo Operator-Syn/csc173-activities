@@ -97,24 +97,32 @@ installs nothing and only imports `tensorflow`, `numpy` and `matplotlib`, all pr
 
 ## Running
 
-The first run downloads the flowers dataset (~220 MB) into `flower_photos/`, which is git-ignored.
+The first run downloads the flowers dataset (~220 MB) into `flower_photos/` beside the notebook, which
+is git-ignored.
 
-Headless execution, writing nothing back to the tracked notebook:
+### Headless runs, and where the results go
 
 ```bash
-MPLBACKEND=Agg uv run --frozen jupyter nbconvert \
-    --to notebook --execute --stdout notebooks/CSC173_FineTuning_CNN.ipynb > /dev/null
+uv run python scripts/run_notebook.py                      # execute and save the result
+uv run python scripts/run_notebook.py --keep-on-error       # keep a run that failed part-way
 ```
 
-The kernel carries the CUDA path, so this runs on the GPU. Prefix `CUDA_VISIBLE_DEVICES=` to force the
-CPU deliberately.
+The executed copy lands in `runs/<notebook>.ipynb`: open it to see the last run's figures, tables and
+printed output. `runs/` is git-ignored, and the script refuses to write anywhere git *would* track, so a
+run cannot end up in a commit by accident. The saved path goes to stdout, progress to stderr.
+
+Nothing is written back to the tracked notebook, so the working copy is yours to run interactively.
+Execution uses the notebook's own kernelspec, which `scripts/setup_gpu.py` has already pointed at the
+CUDA libraries, so a headless run uses the GPU. `--timeout` sets the per-cell limit in seconds
+(default 3600); prefix `CUDA_VISIBLE_DEVICES=` to force the CPU deliberately.
 
 ## Notebook Git hygiene
 
 `.gitattributes` marks `*.ipynb` with the `nbstripout` clean filter and an `ipynb` textconv diff
 driver. Outputs and execution counts are stripped on the way into Git, so a committed notebook is
 always source-only and diffs are readable cell by cell instead of raw JSON. Your working copy keeps its
-outputs.
+outputs, but Git never sees them — to put a run's outputs somewhere you can open later, use
+`scripts/run_notebook.py`, which saves the executed notebook under the git-ignored `runs/`.
 
 The filter *command* lives in `.git/config`, which Git does not commit — hence the once-per-clone
 `scripts/setup_notebook_filters.py`. `scripts/nbstripout_safe.py` is the wrapper it registers: Python so

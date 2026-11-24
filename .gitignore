@@ -1,0 +1,23 @@
+# Datasets and downloads
+flower_photos/
+*.tgz
+*.tar.gz
+
+# Trained artifacts
+checkpoints/
+saved_models/
+logs/
+*.h5
+*.keras
+
+# Jupyter
+.ipynb_checkpoints/
+
+# Python
+__pycache__/
+*.py[cod]
+.venv/
+venv/
+
+# OS
+.DS_Store

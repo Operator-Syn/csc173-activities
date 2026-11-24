@@ -8,7 +8,7 @@ Group activity notebooks for CSC173, run with a `uv`-managed environment.
 |---|---|
 | `notebooks/CSC173_FineTuning_CNN.ipynb` | Fine-tuning a pretrained CNN (MobileNetV2) on the TensorFlow Flowers dataset: feature extraction, partial unfreezing, and a class-wide accuracy challenge. |
 | `pyproject.toml` | Declares the notebook environment. `uv.lock` pins it. `.python-version` pins Python 3.12. |
-| `scripts/` | CUDA launcher, notebook git filter, and the per-clone script that registers it. |
+| `scripts/` | CUDA launcher and GPU kernel setup, the notebook git filter, and the per-clone scripts that register them. |
 
 ## Setup
 
@@ -17,6 +17,7 @@ Requires [uv](https://docs.astral.sh/uv/) (no system Python needed — uv fetche
 ```bash
 uv sync
 uv run python scripts/setup_notebook_filters.py   # once per clone
+uv run python scripts/setup_gpu.py                # once per clone; Linux + NVIDIA
 ```
 
 `uv sync` builds `.venv/` with TensorFlow 2.21 (Keras 3), NumPy, matplotlib, JupyterLab and the
@@ -26,31 +27,41 @@ packages.
 ### Launch the notebook
 
 ```bash
-uv run python scripts/with_cuda.py jupyter lab notebooks/
+uv run jupyter lab notebooks/
 ```
 
-Then pick the **Python (csc173-activity)** kernel. The kernelspec is installed inside the environment
-(`.venv/share/jupyter/kernels/`), not in `~/.local/share/jupyter`, so it cannot shadow another
-project's kernel; `uv run jupyter kernelspec list` shows it.
+`scripts/setup_gpu.py` writes the CUDA path into the repo-local kernels, so the server does not need to
+be started through the launcher. Either **Python (csc173-activity)** or the default **Python 3** kernel
+will see the GPU. The kernelspecs are installed inside the environment
+(`.venv/share/jupyter/kernels/`), not in `~/.local/share/jupyter`, so they cannot shadow another
+project's kernel; `uv run jupyter kernelspec list` shows them.
 
-Re-register it if the environment is rebuilt:
+Re-register the kernel if the environment is rebuilt:
 
 ```bash
 uv run --frozen python -m ipykernel install --sys-prefix \
     --name csc173-activity --display-name "Python (csc173-activity)"
 ```
 
-### GPU, and why the launcher exists
+Rerun `scripts/setup_gpu.py` afterwards: installing the kernel rewrites `kernel.json` and drops the
+CUDA environment.
+
+### GPU
 
 `tensorflow[and-cuda]` ships the CUDA and cuDNN shared libraries as pip packages, but it does not put
 them on the dynamic linker's search path. Started plainly, TensorFlow prints *"Cannot dlopen some GPU
 libraries"* and quietly runs on the CPU — the notebook still works, at roughly a tenth of the speed.
 
-`scripts/with_cuda.py` prepends `site-packages/nvidia/*/lib` to `LD_LIBRARY_PATH` and then `exec`s the
-command, so everything the server starts — kernels included — sees the GPU. `LD_LIBRARY_PATH` is read
-when a process starts, which is why this is a launcher and not something a cell can set for itself.
+`LD_LIBRARY_PATH` is read when a process starts, so a notebook cell cannot set it for itself.
+`scripts/setup_gpu.py` computes the `site-packages/nvidia/*/lib` directories on *this* machine and
+writes them into every repo-local kernelspec, together with an absolute path to the venv interpreter.
+Whichever kernel the notebook selects, and however the server was launched, the kernel process now
+sees the GPU. Nothing machine-specific is committed, so the same step works in every clone. On macOS
+or a CPU-only install it is a no-op.
 
-Check it:
+`scripts/with_cuda.py` does the same for commands that are not Jupyter kernels: it prepends the
+directories to `LD_LIBRARY_PATH` and `exec`s the command. Use it for one-off checks and as a fallback
+if `setup_gpu.py` has not been run:
 
 ```bash
 uv run --frozen python scripts/with_cuda.py python -c \
@@ -58,6 +69,25 @@ uv run --frozen python scripts/with_cuda.py python -c \
 ```
 
 A non-empty list means the GPU is in use. Empty means CPU fallback.
+
+### Windows
+
+Native Windows is **CPU-only**: TensorFlow dropped GPU support on native Windows after 2.10, and the
+current `tensorflow` wheel has no CUDA build there, so `tensorflow[and-cuda]` is Linux-only. The
+notebook still runs on the CPU (slower); `scripts/setup_gpu.py` pins the kernel to the venv interpreter
+and skips `LD_LIBRARY_PATH`, which Windows does not use.
+
+For a GPU on a Windows machine, run the checkout inside **WSL2** (Ubuntu), where it is an ordinary
+Linux environment and everything above applies:
+
+1. Install WSL2 and Ubuntu: `wsl --install -d Ubuntu`. The standard NVIDIA Windows driver provides the
+   WSL GPU driver; check with `nvidia-smi` inside Ubuntu.
+2. Clone the repo **into the Linux filesystem** (for example `~/activity`, not `/mnt/c/...`, which is
+   much slower), then run the normal setup: `uv sync`, `setup_notebook_filters.py`, install the kernel,
+   and `setup_gpu.py`.
+3. Confirm with the TensorFlow check above.
+
+Colab is the zero-setup alternative.
 
 ### Google Colab
 
@@ -72,11 +102,12 @@ The first run downloads the flowers dataset (~220 MB) into `flower_photos/`, whi
 Headless execution, writing nothing back to the tracked notebook:
 
 ```bash
-MPLBACKEND=Agg uv run --frozen python scripts/with_cuda.py jupyter nbconvert \
+MPLBACKEND=Agg uv run --frozen jupyter nbconvert \
     --to notebook --execute --stdout notebooks/CSC173_FineTuning_CNN.ipynb > /dev/null
 ```
 
-Drop the `with_cuda.py` wrapper to run on the CPU deliberately.
+The kernel carries the CUDA path, so this runs on the GPU. Prefix `CUDA_VISIBLE_DEVICES=` to force the
+CPU deliberately.
 
 ## Notebook Git hygiene
 

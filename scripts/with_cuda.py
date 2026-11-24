@@ -75,7 +75,8 @@ def main(argv: list[str]) -> int:
     else:
         print(
             "with_cuda: no pip CUDA libraries found; running unchanged "
-            "(TensorFlow will use the CPU)",
+            "(TensorFlow will use the CPU). On native Windows, use WSL2 or Colab "
+            "for a GPU.",
             file=sys.stderr,
         )
 

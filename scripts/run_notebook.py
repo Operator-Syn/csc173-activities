@@ -43,7 +43,7 @@ import subprocess
 import sys
 from pathlib import Path
 
-DEFAULT_NOTEBOOK = Path("notebooks") / "CSC173_FineTuning_CNN.ipynb"
+DEFAULT_NOTEBOOK = Path("notebooks") / "Group4_CSC173_FineTuning_CNN.ipynb"
 DEFAULT_OUT_DIR = Path("runs")
 NBCONVERT = [sys.executable, "-m", "nbconvert"]
 

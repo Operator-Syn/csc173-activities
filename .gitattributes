@@ -5,3 +5,8 @@
 # itself is registered per clone by scripts/setup_notebook_filters.py — git keeps filter commands in
 # .git/config, which cannot be committed.
 *.ipynb filter=nbstripout diff=ipynb
+
+# The delivered notebook is the exception: it is kept executed, because its answers cite the outputs
+# and section 5b's gallery figure lives in a markdown cell. Unsetting the filter for this one path
+# stores the file exactly as it sits on disk; every other notebook keeps the strip behaviour above.
+notebooks/CSC173_FineTuning_CNN.ipynb -filter

@@ -135,8 +135,10 @@ living in a separate file.
 
 `.gitattributes` marks `*.ipynb` with the `nbstripout` clean filter and an `ipynb` textconv diff
 driver. Outputs and execution counts are stripped on the way into Git, so a committed notebook is
-always source-only and diffs are readable cell by cell instead of raw JSON. Your working copy keeps its
-outputs, but Git never sees them — to put a run's outputs somewhere you can open later, use
+always source-only and diffs are readable cell by cell instead of raw JSON. **One path is exempt:**
+`notebooks/CSC173_FineTuning_CNN.ipynb` is the delivered copy, its answers cite the outputs and its
+5b gallery sits in a markdown cell, so that single path is committed exactly as it sits on disk. Your
+working copy keeps its outputs either way — to put a run's outputs somewhere you can open later, use
 `scripts/run_notebook.py`, which saves the executed notebook under the git-ignored `runs/`.
 
 The filter *command* lives in `.git/config`, which Git does not commit — hence the once-per-clone

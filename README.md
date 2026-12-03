@@ -116,6 +116,21 @@ Execution uses the notebook's own kernelspec, which `scripts/setup_gpu.py` has a
 CUDA libraries, so a headless run uses the GPU. `--timeout` sets the per-cell limit in seconds
 (default 3600); prefix `CUDA_VISIBLE_DEVICES=` to force the CPU deliberately.
 
+### The curve-reading gallery (section 5b)
+
+The activity notebook's section 5b asks for six reference loss curves, but the distributed template
+ships a literal `@@GALLERY@@` placeholder instead of a figure. `scripts/gallery.py` regenerates it:
+it trains recipes A–F with the notebook's own protocol (same seed, split, augmentation and warmup),
+then writes `runs/gallery/gallery.png` and `runs/gallery/histories.json` with the curves and the
+plot → recipe order.
+
+```bash
+uv run --frozen python scripts/with_cuda.py python scripts/gallery.py   # ~7 min on a T4-class GPU
+```
+
+The figure embedded in the notebook is that PNG, so the gallery travels with the `.ipynb` instead of
+living in a separate file.
+
 ## Notebook Git hygiene
 
 `.gitattributes` marks `*.ipynb` with the `nbstripout` clean filter and an `ipynb` textconv diff

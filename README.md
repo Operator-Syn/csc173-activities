@@ -6,7 +6,7 @@ Group activity notebooks for CSC173, run with a `uv`-managed environment.
 
 | Path | What it is |
 |---|---|
-| `notebooks/CSC173_FineTuning_CNN.ipynb` | Fine-tuning a pretrained CNN (MobileNetV2) on the TensorFlow Flowers dataset: feature extraction, partial unfreezing, and a class-wide accuracy challenge. |
+| `notebooks/Group4_CSC173_FineTuning_CNN.ipynb` | Fine-tuning a pretrained CNN (MobileNetV2) on the TensorFlow Flowers dataset: feature extraction, partial unfreezing, and a class-wide accuracy challenge. |
 | `pyproject.toml` | Declares the notebook environment. `uv.lock` pins it. `.python-version` pins Python 3.12. |
 | `scripts/` | CUDA launcher and GPU kernel setup, the notebook git filter, and the per-clone scripts that register them. |
 
@@ -136,7 +136,7 @@ living in a separate file.
 `.gitattributes` marks `*.ipynb` with the `nbstripout` clean filter and an `ipynb` textconv diff
 driver. Outputs and execution counts are stripped on the way into Git, so a committed notebook is
 always source-only and diffs are readable cell by cell instead of raw JSON. **One path is exempt:**
-`notebooks/CSC173_FineTuning_CNN.ipynb` is the delivered copy, its answers cite the outputs and its
+`notebooks/Group4_CSC173_FineTuning_CNN.ipynb` is the delivered copy, its answers cite the outputs and its
 5b gallery sits in a markdown cell, so that single path is committed exactly as it sits on disk. Your
 working copy keeps its outputs either way — to put a run's outputs somewhere you can open later, use
 `scripts/run_notebook.py`, which saves the executed notebook under the git-ignored `runs/`.

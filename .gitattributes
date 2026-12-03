@@ -9,4 +9,4 @@
 # The delivered notebook is the exception: it is kept executed, because its answers cite the outputs
 # and section 5b's gallery figure lives in a markdown cell. Unsetting the filter for this one path
 # stores the file exactly as it sits on disk; every other notebook keeps the strip behaviour above.
-notebooks/CSC173_FineTuning_CNN.ipynb -filter
+notebooks/Group4_CSC173_FineTuning_CNN.ipynb -filter
